@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM zkDSL assert_in_k / pack64x2 / hint_f128_limbs: packing injective, in-K iff second limb zero, hinted limbs forced",
+  "claim": "Exact algebraic binding contract of the pinned leanVM zkDSL packing intrinsics (leanVM@b813e679, crates/zkdsl_compiler/zkDSL.md lines 409-427; lower/builtins.rs assert_in_k line 526, hint_f128_limbs line 545): assert_in_k(a,b) is the sole packing-related intrinsic, proving both words lie in the base field K=GF(2^64) via one untaken JUMP; guest helper pack64x2(a,b) asserts membership then returns a.c0 + b.c0*y over E=GF(2^128), y notin K; hint_f128_limbs writes coordinate limbs as untrusted advice that a caller binds with assert_in_k plus reconstruction, which the docs say uniqueness of c0 + c1*y makes binding. Over any field E with subfield K and y notin K, for all a b a' b' : K: (1) a + y*b = a' + y*b' implies a = a' and b = b' (packing injective, representation unique); (2) a + y*b lies in K iff b = 0, so membership cannot be faked by a nonzero high limb; (3) two hinted limb pairs rebuilding the same value are equal, so the prover has no freedom in the hint cells. This is the soundness core the docs assert, machine-checked.",
+  "novelty": "Search log (2026-12-14): GitHub code search in MuncleUscles/verified-ethereum for assert_in_k, pack64x2 and hint_f128_limbs each returned 0 hits; open-PR search for the same three terms returned 0 each; slug scan of research-branch submissions (566 at scouting, re-verified 585 on fresh upstream/research 69bf12c85) found no assert-in-k / pack64x2 / limb-binding zkDSL record (only leanpcs-claim-wire-packing and mulfield-carryless-packing-soundness match 'packing', different objects). Neighbouring records distinguished: ve-mulfield-gf128-tower (ofLimbs roundtrip), leanvm-field-ext-e-conformance and leanvm-digest-halves-roundtrip are concrete codec/conformance records, none states the assert_in_k membership-plus-reconstruction binding contract, packing injectivity over a subfield, or the in-K iff second-limb-zero criterion.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/zkdsl_compiler/zkDSL.md",
+      "relationship": "Pinned zkDSL.md lines 409-427: assert_in_k sole packing intrinsic (untaken JUMP, memory-permutation balance), pack64x2 returns a.c0 + b.c0*y, hint_f128_limbs untrusted advice bound by assert_in_k + reconstruction via uniqueness of c0 + c1*y; the contract proved here."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/zkdsl_compiler/src/lower/builtins.rs",
+      "relationship": "Pinned lowering: assert_in_k at line 526 (untaken JUMP, oc=zero, od=a, of=b), hint_f128_limbs at line 545."
+    }
+  ],
+  "research_direction": "Pinned leanVM zkDSL compiler gadget conformance: exact algebraic contracts for assertion lowerings and packing intrinsics",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission; zkDSL.md already states hint binding rests on uniqueness of c0 + c1*y.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/zkdsl_compiler/zkDSL.md",
+        "relationship": "The theorem formalizes the pinned packing/hint contract over an abstract subfield extension, adding the in-K iff second-limb-zero criterion the docs leave implicit.",
+        "title": "Pinned leanVM zkDSL assert_in_k / pack64x2 / hint_f128_limbs contract"
+      }
+    ],
+    "discovery_basis": "Scouted pinned zkDSL compiler intrinsics after session 1 (assert-ne gadget); code search assert_in_k/pack64x2/hint_f128_limbs = 0 hits and no open PR (2026-12-14), slug scan re-verified against fresh upstream/research (585 submissions, 69bf12c85) with no matching record; distinguished neighbouring codec/conformance records before building. Formalizes the upstream contract; no new mathematics claimed beyond the formalization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-zkdsl-assert-in-k-pack64x2.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-zkdsl-assert-in-k-pack64x2.json --lean, or pnp preflight on the PR. Artifact imports Mathlib.Tactic only, Lean 4.36.0, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x27FDA87f47363162CAFbd9ED6CEbec79CC3E61CE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    },
+    "contributions": "Scout, novelty search, proof and record drafted by Muse Spark (Meta AI) under user direction, following the onlyjepe/ethpq-agent-guide workflow."
+  },
+  "limitations": "Algebraic binding contract only: stated over an abstract field/subfield pair, not the concrete GF(2^64)/GF(2^128) tower representation, and not a Rust conformance proof that the assert_in_k lowering emits exactly the untaken JUMP or that memory-permutation balancing enforces literal-zero upper limbs on every input. Hint resolution mechanics (prover-side limb computation) and composition with surrounding constraints are out of scope."
+}
